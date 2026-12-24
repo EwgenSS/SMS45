@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMS-оповещение — Мебельное производство</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-2: #1e293b;
+    --card: #1e293b;
+    --card-2: #273449;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-2: #818cf8;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #06b6d4;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 10% -10%, #1e1b4b 0%, transparent 60%),
+                radial-gradient(1000px 500px at 110% 10%, #0c4a6e 0%, transparent 55%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(15, 23, 42, .82);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 17px; letter-spacing: -.2px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), #8b5cf6);
+    display: grid; place-items: center; font-size: 17px;
+    box-shadow: 0 4px 14px rgba(99,102,241,.5);
+  }
+  .subtitle {
+    font-size: 12px; color: var(--muted);
+    padding: 4px 10px; border: 1px solid var(--border);
+    border-radius: 999px; background: rgba(148,163,184,.08);
+  }
+  nav { margin-left: auto; display: flex; gap: 6px; }
+  nav button {
+    background: transparent; border: 1px solid transparent;
+    color: var(--muted); padding: 8px 16px; border-radius: 10px;
+    cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: all .2s;
+  }
+  nav button:hover { color: var(--text); background: rgba(148,163,184,.1); }
+  nav button.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), #8b5cf6);
+    box-shadow: 0 4px 14px rgba(99,102,241,.4);
+  }
+
+  /* ---------- Layout ---------- */
+  .container {
+    max-width: 1440px; margin: 0 auto; padding: 20px 28px;
+    display: grid; grid-template-columns: 380px 1fr; gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; padding: 16px; }
+    header { padding: 12px 16px; }
+    .subtitle { display: none; }
+  }
+
+  /* ---------- Panels / Cards ---------- */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600; font-size: 15px;
+    background: linear-gradient(180deg, rgba(255,255,255,.02), transparent);
+  }
+  .panel-body { padding: 18px 20px; }
+
+  /* ---------- Order list ---------- */
+  .order-item {
+    padding: 14px 20px; cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: all .18s; position: relative;
+  }
+  .order-item:last-child { border-bottom: none; }
+  .order-item:hover { background: rgba(99,102,241,.08); }
+  .order-item.active {
+    background: linear-gradient(90deg, rgba(99,102,241,.18), rgba(99,102,241,.02));
+  }
+  .order-item.active::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--primary), #8b5cf6);
+  }
+  .order-item .top { display: flex; justify-content: space-between; align-items: center; }
+  .order-item .num { font-weight: 700; font-size: 15px; }
+  .order-item .client { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .order-item .phone { color: #64748b; font-size: 11px; }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: .2px;
+    white-space: nowrap;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .badge.info { background: rgba(6,182,212,.14); color: #22d3ee; }
+  .badge.info .badge-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+  .badge.success { background: rgba(34,197,94,.14); color: #4ade80; }
+  .badge.success .badge-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+  .badge.warning { background: rgba(245,158,11,.14); color: #fbbf24; }
+  .badge.warning .badge-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+  .badge.danger { background: rgba(239,68,68,.14); color: #f87171; }
+  .badge.danger .badge-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+  .badge.muted { background: rgba(148,163,184,.12); color: var(--muted); }
+  .badge.muted .badge-dot { background: var(--muted); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    border: 1px solid var(--border); background: var(--card-2);
+    color: var(--text); padding: 9px 16px; border-radius: 10px;
+    cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: all .18s; display: inline-flex; align-items: center; gap: 6px;
+    font-family: inherit;
+  }
+  .btn:hover { background: #334155; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--primary), #8b5cf6);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 4px 14px rgba(99,102,241,.35);
+  }
+  .btn.primary:hover { box-shadow: 0 6px 20px rgba(99,102,241,.5); }
+  .btn.success {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 4px 14px rgba(34,197,94,.3);
+  }
+  .btn.danger {
+    background: linear-gradient(135deg, #b91c1c, #ef4444);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 4px 14px rgba(239,68,68,.3);
+  }
+  .btn.ghost { background: transparent; }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+
+  /* ---------- Order detail ---------- */
+  .detail-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(99,102,241,.08), transparent);
+  }
+  .detail-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .detail-header .muted { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .info-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-tile {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .info-tile .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--muted); margin-bottom: 4px; font-weight: 600;
+  }
+  .info-tile .value { font-size: 14px; font-weight: 600; }
+  .info-tile .value.ok { color: #4ade80; }
+  .info-tile .value.no { color: #f87171; }
+
+  /* ---------- Timeline ---------- */
+  .block { margin-bottom: 24px; }
+  .block-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted); font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .block-title::before {
+    content: ""; width: 3px; height: 14px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--primary), #8b5cf6);
+  }
+
+  .timeline { list-style: none; position: relative; }
+  .timeline li {
+    position: relative; padding: 0 0 16px 34px; font-size: 13px;
+  }
+  .timeline li::before {
+    content: ""; position: absolute; left: 6px; top: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #334155; border: 2px solid var(--card);
+    box-shadow: 0 0 0 2px #334155;
+    transition: all .2s;
+  }
+  .timeline li::after {
+    content: ""; position: absolute; left: 12px; top: 18px; bottom: 0;
+    width: 2px; background: #334155;
+  }
+  .timeline li:last-child::after { display: none; }
+  .timeline li.done::before {
+    background: #4ade80; box-shadow: 0 0 0 2px #4ade80, 0 0 10px rgba(74,222,128,.6);
+  }
+  .timeline li.done::after { background: linear-gradient(180deg, #4ade80, #334155); }
+  .timeline li.current::before {
+    background: var(--primary-2);
+    box-shadow: 0 0 0 3px rgba(129,140,248,.3), 0 0 14px rgba(129,140,248,.8);
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 3px rgba(129,140,248,.3), 0 0 14px rgba(129,140,248,.8); }
+    50% { box-shadow: 0 0 0 6px rgba(129,140,248,.15), 0 0 18px rgba(129,140,248,.9); }
+  }
+  .timeline li.current { color: var(--primary-2); font-weight: 600; }
+  .timeline li.future { color: var(--muted); }
+  .timeline li .stage-name { font-weight: 500; }
+  .timeline li .stage-meta { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .timeline li.current .stage-name { font-weight: 700; }
+
+  /* ---------- SMS log ---------- */
+  .sms-item {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    position: relative;
+  }
+  .sms-item .head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--muted); margin-bottom: 6px;
+  }
+  .sms-item .text { font-size: 13px; line-height: 1.5; }
+  .sms-item .status {
+    font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+  }
+  .sms-item .status.sent { background: rgba(34,197,94,.15); color: #4ade80; }
+  .sms-item .status.failed { background: rgba(239,68,68,.15); color: #f87171; }
+
+  /* ---------- Actions ---------- */
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .select {
+    background: var(--card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 12px; font-size: 13px; font-family: inherit;
+    cursor: pointer; outline: none; transition: border .18s;
+  }
+  .select:hover { border-color: var(--primary); }
+  .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.2); }
+
+  /* ---------- Forms ---------- */
+  .form-row { margin-bottom: 12px; }
+  .form-row label {
+    display: block; font-size: 12px; color: var(--muted);
+    margin-bottom: 6px; font-weight: 500;
+  }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 10px 12px;
+    background: var(--bg-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 13px; font-family: inherit; outline: none;
+    transition: border .18s, box-shadow .18s;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,.2);
+  }
+  .form-row textarea { resize: vertical; min-height: 70px; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn .18s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; width: 100%; max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    animation: slideUp .22s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal h3 { margin-bottom: 16px; font-size: 17px; font-weight: 700; }
+  .modal .actions { justify-content: flex-end; margin-top: 18px; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--card-2); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px 18px; border-radius: 12px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    opacity: 0; transform: translateY(16px);
+    transition: all .25s; z-index: 200;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: #22c55e; color: #4ade80; }
+  .toast.error { border-color: #ef4444; color: #f87171; }
+
+  /* ---------- Empty ---------- */
+  .empty {
+    padding: 48px 20px; text-align: center;
+    color: var(--muted); font-size: 13px;
+  }
+  .empty .icon { font-size: 40px; margin-bottom: 12px; opacity: .5; }
+
+  /* ---------- Stages admin ---------- */
+  .stage-list { list-style: none; }
+  .stage-list li {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px; border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+  .stage-list li:hover { background: rgba(99,102,241,.06); }
+  .stage-list li:last-child { border-bottom: none; }
+  .stage-list .idx {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(99,102,241,.15); color: var(--primary-2);
+    display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .stage-list .name { flex: 1; font-weight: 500; }
+  .stage-list .code { color: var(--muted); font-size: 12px; font-family: monospace; }
+  .pill {
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  }
+  .pill.on { background: rgba(34,197,94,.15); color: #4ade80; }
+  .pill.off { background: rgba(148,163,184,.15); color: var(--muted); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🪑</div>
+    <span>SMS-оповещение</span>
+  </div>
+  <span class="subtitle">Мебельное производство</span>
+  <nav>
+    <button data-tab="orders" class="active">Заказы</button>
+    <button data-tab="stages">Этапы</button>
+    <button data-tab="clients">Клиенты</button>
+  </nav>
+</header>
+
+<!-- ==================== ЗАКАЗЫ ==================== -->
+<div id="tab-orders" class="container">
+  <div class="panel">
+    <div class="panel-head">
+      <span>Заказы</span>
+      <button class="btn primary sm" onclick="openNewOrderModal()">+ Новый</button>
+    </div>
+    <div id="orders-list"></div>
+  </div>
+
+  <div class="panel" id="order-detail">
+    <div id="order-empty" class="empty">
+      <div class="icon">📋</div>
+      Выберите заказ слева или создайте новый
+    </div>
+    <div id="order-content" class="hidden"></div>
+  </div>
+</div>
+
+<!-- ==================== ЭТАПЫ ==================== -->
+<div id="tab-stages" class="container hidden" style="grid-template-columns:1fr">
+  <div class="panel">
+    <div class="panel-head">
+      <span>Производственные этапы (14 из ТЗ)</span>
+      <button class="btn primary sm" onclick="openNewStageModal()">+ Добавить</button>
+    </div>
+    <ul id="stages-list" class="stage-list"></ul>
+  </div>
+</div>
+
+<!-- ==================== КЛИЕНТЫ ==================== -->
+<div id="tab-clients" class="container hidden" style="grid-template-columns:1fr">
+  <div class="panel">
+    <div class="panel-head">
+      <span>Клиенты</span>
+      <button class="btn primary sm" onclick="openModal('modal-new-client')">+ Добавить</button>
+    </div>
+    <ul id="clients-list" class="stage-list"></ul>
+  </div>
+</div>
+
+<!-- ==================== МОДАЛКИ ==================== -->
+<div class="modal-overlay" id="modal-new-order">
+  <div class="modal">
+    <h3>Новый заказ</h3>
+    <div class="form-row"><label>Номер заказа</label><input id="no-number" placeholder="1259"></div>
+    <div class="form-row"><label>Клиент</label><select id="no-client"></select></div>
+    <div class="form-row"><label>Требуемая сумма оплаты, ₽</label><input id="no-amount" type="number" value="50000"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-new-order')">Отмена</button>
+      <button class="btn primary" onclick="createOrder()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-new-client">
+  <div class="modal">
+    <h3>Новый клиент</h3>
+    <div class="form-row"><label>Имя</label><input id="nc-name" placeholder="Иван Иванов"></div>
+    <div class="form-row"><label>Телефон</label><input id="nc-phone" placeholder="+79990001122"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-new-client')">Отмена</button>
+      <button class="btn primary" onclick="createClient()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-new-stage">
+  <div class="modal">
+    <h3>Новый этап</h3>
+    <div class="form-row"><label>Код (латиницей)</label><input id="ns-code" placeholder="special_check"></div>
+    <div class="form-row"><label>Название</label><input id="ns-name" placeholder="Специальная проверка"></div>
+    <div class="form-row"><label>Порядок</label><input id="ns-order" type="number" value="160"></div>
+    <div class="form-row"><label>Шаблон SMS</label><textarea id="ns-template" placeholder="Заказ №[Номер]: ..."></textarea></div>
+    <div class="form-row"><label>Лимит часов</label><input id="ns-limit" type="number" value="24"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-new-stage')">Отмена</button>
+      <button class="btn primary" onclick="createStage()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-payment">
+  <div class="modal">
+    <h3>💰 Фиксация оплаты</h3>
+    <div class="form-row"><label>Сумма оплаты, ₽</label><input id="pay-amount" type="number" value="50000"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-payment')">Отмена</button>
+      <button class="btn success" onclick="confirmPayment()">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-manual-sms">
+  <div class="modal">
+    <h3>✉️ Ручное SMS</h3>
+    <div class="form-row"><label>Текст сообщения</label><textarea id="sms-text" placeholder="Введите сообщение..."></textarea></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-manual-sms')">Отмена</button>
+      <button class="btn primary" onclick="sendManualSms()">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cancel">
+  <div class="modal">
+    <h3>🚫 Отмена заказа</h3>
+    <div class="form-row"><label>Причина</label><textarea id="cancel-reason" placeholder="Клиент передумал"></textarea></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-cancel')">Назад</button>
+      <button class="btn danger" onclick="confirmCancel()">Отменить заказ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-delay">
+  <div class="modal">
+    <h3>⏰ Задержка заказа</h3>
+    <div class="form-row"><label>Причина задержки</label><textarea id="delay-reason" placeholder="Задержка поставки материала"></textarea></div>
+    <div class="form-row"><label>Новая дата готовности</label><input id="delay-date" type="date"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-delay')">Отмена</button>
+      <button class="btn primary" onclick="confirmDelay()">Уведомить клиента</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-edit-stage">
+  <div class="modal">
+    <h3>✏️ Редактирование этапа</h3>
+    <input type="hidden" id="es-id">
+    <div class="form-row"><label>Название</label><input id="es-name"></div>
+    <div class="form-row"><label>Шаблон SMS</label><textarea id="es-template"></textarea></div>
+    <div class="form-row"><label>Лимит часов</label><input id="es-limit" type="number"></div>
+    <div class="form-row"><label><input type="checkbox" id="es-enabled"> SMS включено</label></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal('modal-edit-stage')">Отмена</button>
+      <button class="btn primary" onclick="saveStage()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== ДАННЫЕ ПО УМОЛЧАНИЮ (14 ЭТАПОВ ИЗ ТЗ) ====================
+const DEFAULT_STAGES = [
+  { code: "designer",            name: "Передан конструктору",       order: 10,  sms: "Заказ №[Номер] находится в конструкторском отделе. Подготавливаем техническую документацию.", enabled: true, limit: 48, requiresPayment: true  },
+  { code: "design_done",         name: "Проектирование завершено",   order: 20,  sms: "Заказ №[Номер]: проектирование завершено, передаём в снабжение.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "supply",              name: "Передан в снабжение",        order: 30,  sms: "По заказу №[Номер] ведётся комплектация и закупка необходимых материалов.", enabled: true, limit: 48, requiresPayment: false },
+  { code: "materials_ordered",   name: "Материалы заказаны",         order: 40,  sms: "Заказ №[Номер]: материалы заказаны у поставщиков.", enabled: true, limit: 72, requiresPayment: false },
+  { code: "waiting_material",    name: "Ожидание материала",         order: 50,  sms: "Заказ №[Номер] находится на этапе ожидания материалов. После их поступления производство продолжится.", enabled: true, limit: 72, requiresPayment: false },
+  { code: "material_received",   name: "Материал получен",           order: 60,  sms: "Заказ №[Номер]: материалы поступили на производство.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "cutting",             name: "Распил",                     order: 70,  sms: "Заказ №[Номер]: мебель проходит этап распила деталей.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "edge_banding",        name: "Кромка",                     order: 80,  sms: "Заказ №[Номер]: детали проходят обработку кромки.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "drilling",            name: "Присадка",                   order: 90,  sms: "Заказ №[Номер]: выполняется присадка деталей под крепёж и фурнитуру.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "processing",          name: "Обработка",                  order: 100, sms: "Заказ №[Номер]: детали проходят завершающую производственную обработку.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "packing",             name: "Упаковка",                   order: 110, sms: "Заказ №[Номер] успешно изготовлен и находится на этапе упаковки.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "ready_for_delivery",  name: "Готов к доставке",           order: 120, sms: "Ваш заказ №[Номер] готов! В ближайшее время с вами свяжется менеджер для согласования доставки.", enabled: true, limit: 24, requiresPayment: false },
+  { code: "in_delivery",         name: "Передан в доставку",         order: 130, sms: "Ваш заказ №[Номер] передан в доставку. Ожидайте звонка для согласования времени получения.", enabled: true, limit: 48, requiresPayment: false },
+  { code: "delivered",           name: "Доставлен клиенту",          order: 140, sms: "Ваш заказ №[Номер] доставлен. Благодарим, что выбрали нашу компанию!", enabled: true, limit: 0,  requiresPayment: false },
+];
+
+const COMPANY_NAME = "Мебельная компания";
+const STORAGE_KEY = "sms_notify_state_v1";
+
+// ==================== СОСТОЯНИЕ ====================
+let state = {
+  stages: [],
+  clients: [],
+  orders: [],
+  selectedOrderId: null,
+  currentTab: "orders",
+  nextId: { stage: 1, client: 1, order: 1, history: 1, sms: 1 },
+};
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      state = JSON.parse(raw);
+    } catch (e) {
+      initDefaultState();
+    }
+  } else {
+    initDefaultState();
+  }
+}
+
+function initDefaultState() {
+  state = {
+    stages: DEFAULT_STAGES.map(s => ({
+      id: state.nextId?.stage ?? 0,
+      ...s,
+    })),
+    clients: [],
+    orders: [],
+    selectedOrderId: null,
+    currentTab: "orders",
+    nextId: { stage: 1, client: 1, order: 1, history: 1, sms: 1 },
+  };
+  // присвоить id этапам
+  state.stages.forEach((s, i) => { s.id = i + 1; });
+  state.nextId.stage = state.stages.length + 1;
+
+  // демо-клиент и заказ
+  state.clients.push({ id: 1, name: "Иван Иванов", phone: "+7 999 000-11-22" });
+  state.nextId.client = 2;
+  state.orders.push({
+    id: 1,
+    number: "1258",
+    clientId: 1,
+    currentStageCode: null,
+    currentStageStartedAt: null,
+    paymentReceived: false,
+    paymentAmount: 0,
+    paymentRequiredAmount: 50000,
+    paymentReceivedAt: null,
+    isCancelled: false,
+    cancelledAt: null,
+    cancelReason: null,
+    plannedReadyDate: null,
+    createdAt: new Date().toISOString(),
+    history: [],
+    smsLogs: [],
+  });
+  state.nextId.order = 2;
+  saveState();
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ==================== УТИЛИТЫ ====================
+function toast(msg, type = "") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show " + type;
+  setTimeout(() => { el.className = "toast"; }, 2600);
+}
+
+function openModal(id) { document.getElementById(id).classList.add("show"); }
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+function fmtDate(s) {
+  if (!s) return "—";
+  const d = new Date(s);
+  return d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function stageByCode(code) {
+  return state.stages.find(s => s.code === code);
+}
+function stageById(id) {
+  return state.stages.find(s => s.id === id);
+}
+function clientById(id) {
+  return state.clients.find(c => c.id === id);
+}
+function orderById(id) {
+  return state.orders.find(o => o.id === id);
+}
+
+function renderTemplate(tpl, order, stage) {
+  const client = clientById(order.clientId);
+  return tpl
+    .replace(/\[Имя\]/g, client?.name || "клиент")
+    .replace(/\[Номер\]/g, order.number)
+    .replace(/\[Компания\]/g, COMPANY_NAME)
+    .replace(/\[Статус\]/g, stage?.name || "");
+}
+
+// ==================== ЛОГИКА SMS ====================
+function shouldSendSms(order, stage) {
+  if (!stage.enabled || !stage.sms) return false;
+  return !order.smsLogs.some(l =>
+    l.stageCode === stage.code &&
+    !l.isManual &&
+    l.status === "sent"
+  );
+}
+
+function sendSms(order, message, stageCode = null, isManual = false) {
+  const client = clientById(order.clientId);
+  const log = {
+    id: state.nextId.sms++,
+    phone: client?.phone || "—",
+    message,
+    stageCode,
+    isManual,
+    sentAt: new Date().toISOString(),
+    status: order.isCancelled && !isManual ? "failed" : "sent",
+    error: order.isCancelled && !isManual ? "Заказ отменён — авт. уведомления отключены" : null,
+  };
+  order.smsLogs.push(log);
+  if (log.status === "sent") {
+    console.log(`[SMS → ${log.phone}] ${message}`);
+  }
+  saveState();
+  return log;
+}
+
+// ==================== ОПЛАТА И ЗАПУСК ====================
+function checkPaymentConditions(order) {
+  if (!order.paymentReceived) return false;
+  if (order.paymentRequiredAmount > 0) {
+    return order.paymentAmount >= order.paymentRequiredAmount;
+  }
+  return true;
+}
+
+function registerPayment(order, amount) {
+  order.paymentAmount = amount;
+  order.paymentReceived = true;
+  if (!order.paymentReceivedAt) order.paymentReceivedAt = new Date().toISOString();
+
+  // SMS об оплате (виртуальный этап)
+  const paySms = `Здравствуйте, ${clientById(order.clientId)?.name || "клиент"}! Оплата по заказу №${order.number} получена. Благодарим за заказ!`;
+  if (!order.smsLogs.some(l => l.stageCode === "_payment" && l.status === "sent")) {
+    sendSms(order, paySms, "_payment");
+  }
+
+  // Авто-запуск в производство
+  if (checkPaymentConditions(order) && !order.isCancelled) {
+    const startStage = state.stages
+      .filter(s => s.requiresPayment)
+      .sort((a, b) => a.order - b.order)[0];
+    if (startStage && order.currentStageCode !== startStage.code) {
+      changeStatus(order, startStage.code, "auto");
+    }
+  }
+  saveState();
+}
+
+// ==================== СМЕНА СТАТУСА ====================
+function changeStatus(order, stageCode, changedBy = "manager") {
+  if (order.isCancelled) throw new Error("Заказ отменён");
+  const stage = stageByCode(stageCode);
+  if (!stage) throw new Error("Этап не найден");
+  if (order.currentStageCode === stage.code) return;
+
+  // Проверка оплаты для стартового этапа
+  if (stage.requiresPayment && !checkPaymentConditions(order)) {
+    throw new Error("Заказ не соответствует условиям оплаты для запуска в производство");
+  }
+
+  // Закрыть предыдущую запись истории
+  const cur = order.history.find(h => h.isCurrent);
+  if (cur) cur.isCurrent = false;
+
+  order.history.push({
+    id: state.nextId.history++,
+    stageCode: stage.code,
+    changedAt: new Date().toISOString(),
+    changedBy,
+    isCurrent: true,
+    isRevert: false,
+    revertReason: null,
+  });
+
+  order.currentStageCode = stage.code;
+  order.currentStageStartedAt = new Date().toISOString();
+
+  // SMS
+  if (shouldSendSms(order, stage)) {
+    sendSms(order, renderTemplate(stage.sms, order, stage), stage.code);
+  }
+  saveState();
+}
+
+function revertStage(order, toCode, reason, by = "manager") {
+  if (order.isCancelled) throw new Error("Заказ отменён");
+  const stage = stageByCode(toCode);
+  if (!stage) throw new Error("Этап не найден");
+
+  const cur = order.history.find(h => h.isCurrent);
+  if (cur) cur.isCurrent = false;
+
+  order.history.push({
+    id: state.nextId.history++,
+    stageCode: stage.code,
+    changedAt: new Date().toISOString(),
+    changedBy: by,
+    isCurrent: true,
+    isRevert: true,
+    revertReason: reason,
+  });
+  order.currentStageCode = stage.code;
+  order.currentStageStartedAt = new Date().toISOString();
+  saveState();
+}
+
+function cancelOrder(order, reason) {
+  order.isCancelled = true;
+  order.cancelledAt = new Date().toISOString();
+  order.cancelReason = reason;
+  saveState();
+}
+
+function delayOrder(order, reason, newDate) {
+  if (newDate) order.plannedReadyDate = new Date(newDate).toISOString();
+  const client = clientById(order.clientId);
+  let text = `Здравствуйте, ${client?.name || "клиент"}! По заказу №${order.number} произошла задержка. Причина: ${reason}.`;
+  if (newDate) text += ` Новая планируемая дата готовности: ${new Date(newDate).toLocaleDateString("ru-RU")}.`;
+  sendSms(order, text, "_delay");
+  saveState();
+}
+
+// ==================== РЕНДЕР ====================
+function renderAll() {
+  renderOrders();
+  renderStages();
+  renderClients();
+  if (state.selectedOrderId) {
+    const order = orderById(state.selectedOrderId);
+    renderOrderDetail(order);
+  }
+}
+
+function renderOrders() {
+  const box = document.getElementById("orders-list");
+  if (!state.orders.length) {
+    box.innerHTML = `<div class="empty"><div class="icon">📭</div>Нет заказов. Создайте первый!</div>`;
+    return;
+  }
+  box.innerHTML = state.orders.map(o => {
+    const client = clientById(o.clientId);
+    const stage = o.currentStageCode ? stageByCode(o.currentStageCode) : null;
+    let badgeClass = "muted", badgeText = "Ожидает оплаты";
+    if (o.isCancelled) { badgeClass = "danger"; badgeText = "Отменён"; }
+    else if (o.currentStageCode === "delivered") { badgeClass = "success"; badgeText = "Доставлен"; }
+    else if (stage) { badgeClass = "info"; badgeText = stage.name; }
+
+    return `
+      <div class="order-item ${o.id === state.selectedOrderId ? "active" : ""}" onclick="selectOrder(${o.id})">
+        <div class="top">
+          <span class="num">Заказ №${escapeHtml(o.number)}</span>
+          <span class="badge ${badgeClass}"><span class="badge-dot"></span>${escapeHtml(badgeText)}</span>
+        </div>
+        <div class="client">${escapeHtml(client?.name || "—")}</div>
+        <div class="phone">${escapeHtml(client?.phone || "")}</div>
+      </div>`;
+  }).join("");
+}
+
+function selectOrder(id) {
+  state.selectedOrderId = id;
+  renderOrders();
+  renderOrderDetail(orderById(id));
+}
+
+function renderOrderDetail(order) {
+  const empty = document.getElementById("order-empty");
+  const content = document.getElementById("order-content");
+  if (!order) {
+    empty.classList.remove("hidden");
+    content.classList.add("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  content.classList.remove("hidden");
+
+  const client = clientById(order.clientId);
+  const curStage = order.currentStageCode ? stageByCode(order.currentStageCode) : null;
+
+  // ----- Бейдж статуса -----
+  let badgeClass = "muted", badgeText = "Ожидает оплаты";
+  if (order.isCancelled) { badgeClass = "danger"; badgeText = "Отменён"; }
+  else if (curStage) {
+    badgeClass = curStage.code === "delivered" ? "success" : "info";
+    badgeText = curStage.name;
+  }
+
+  // ----- Таймлайн: показываем ВСЕ 14 этапов -----
+  const currentIdx = curStage
+    ? state.stages.findIndex(s => s.code === curStage.code)
+    : -1;
+  const stageHistoryMap = {};
+  order.history.forEach(h => { stageHistoryMap[h.stageCode] = h; });
+
+  const timelineHtml = state.stages
+    .slice()
+    .sort((a, b) => a.order - b.order)
+    .map((s, idx) => {
+      let cls = "future", tag = "";
+      const hist = stageHistoryMap[s.code];
+      if (order.isCancelled && order.currentStageCode === s.code) {
+        cls = "current"; tag = " — отменён";
+      } else if (s.code === order.currentStageCode) {
+        cls = "current"; tag = " — текущий этап";
+      } else if (currentIdx >= 0 && idx < currentIdx) {
+        cls = "done"; tag = "";
+      } else if (order.isCancelled && idx <= state.stages.findIndex(x => x.code === order.currentStageCode)) {
+        cls = "done";
+      }
+      const meta = hist
+        ? `${fmtDate(hist.changedAt)} · ${escapeHtml(hist.changedBy || "—")}${hist.isRevert ? " · ↩ возврат: " + escapeHtml(hist.revertReason || "") : ""}`
+        : "";
+      return `<li class="${cls}">
+        <span class="stage-name">${escapeHtml(s.name)}${tag}</span>
+        ${meta ? `<span class="stage-meta">${meta}</span>` : ""}
+      </li>`;
+    }).join("");
+
+  // ----- SMS-лог -----
+  const smsHtml = (order.smsLogs || []).slice().reverse().map(s => `
+    <div class="sms-item">
+      <div class="head">
+        <span>${fmtDate(s.sentAt)} · ${s.isManual ? "ручное" : (s.stageCode === "_payment" ? "оплата" : s.stageCode === "_delay" ? "задержка" : "авто")}</span>
+        <span class="status ${s.status}">${s.status === "sent" ? "✓ Отправлено" : "✗ Ошибка"}</span>
+      </div>
+      <div class="text">${escapeHtml(s.message)}</div>
+    </div>`).join("") || `<div class="empty" style="padding:20px">SMS ещё не отправлялись</div>`;
+
+  // ----- Доступные этапы для смены -----
+  const nextStages = state.stages
+    .slice().sort((a, b) => a.order - b.order)
+    .filter(s => s.code !== order.currentStageCode);
+
+  content.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <h2>Заказ №${escapeHtml(order.number)}</h2>
+        <div class="muted">${escapeHtml(client?.name || "—")} · ${escapeHtml(client?.phone || "")}</div>
+      </div>
+      <span class="badge ${badgeClass}"><span class="badge-dot"></span>${escapeHtml(badgeText)}</span>
+    </div>
+
+    <div class="panel-body">
+      <div class="info-grid">
+        <div class="info-tile">
+          <div class="label">Оплата</div>
+          <div class="value ${order.paymentReceived ? "ok" : "no"}">${order.paymentReceived ? "✓ " + order.paymentAmount + " ₽" : "✗ не получена"}</div>
+        </div>
+        <div class="info-tile">
+          <div class="label">Требуется оплата</div>
+          <div class="value">${order.paymentRequiredAmount} ₽</div>
+        </div>
+        <div class="info-tile">
+          <div class="label">Плановая готовность</div>
+          <div class="value">${fmtDate(order.plannedReadyDate)}</div>
+        </div>
+        <div class="info-tile">
+          <div class="label">Создан</div>
+          <div class="value">${fmtDate(order.createdAt)}</div>
+        </div>
+      </div>
+
+      ${order.isCancelled ? `<div class="info-tile" style="background:rgba(239,68,68,.1);border-color:#ef4444;color:#f87171;margin-bottom:20px"><b>Заказ отменён:</b> ${escapeHtml(order.cancelReason || "")}</div>` : ""}
+
+      <div class="block">
+        <div class="block-title">Производственный статус</div>
+        <ul class="timeline">${timelineHtml}</ul>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Сменить статус</div>
+        <div class="actions">
+          <select id="next-stage-select" class="select">
+            ${nextStages.map(s => `<option value="${s.code}">${s.order}. ${escapeHtml(s.name)}</option>`).join("")}
+          </select>
+          <button class="btn primary" onclick="handleChangeStatus()">Применить</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Действия</div>
+        <div class="actions">
+          <button class="btn success" onclick="openModal('modal-payment')">💰 Оплата</button>
+          <button class="btn" onclick="openModal('modal-manual-sms')">✉️ Ручное SMS</button>
+          <button class="btn" onclick="openModal('modal-delay')">⏰ Задержка</button>
+          <button class="btn danger" onclick="openModal('modal-cancel')">🚫 Отменить</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">История SMS</div>
+        ${smsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderStages() {
+  const box = document.getElementById("stages-list");
+  box.innerHTML = state.stages
+    .slice().sort((a, b) => a.order - b.order)
+    .map(s => `
+      <li>
+        <span class="idx">${s.order}</span>
+        <span class="name">${escapeHtml(s.name)}</span>
+        <span class="code">${escapeHtml(s.code)}</span>
+        <span class="pill ${s.enabled ? "on" : "off"}">${s.enabled ? "SMS вкл" : "SMS выкл"}</span>
+        <span class="code">${s.limit || 0} ч</span>
+        <button class="btn sm" onclick="editStage(${s.id})">✏️</button>
+      </li>`).join("");
+}
+
+function renderClients() {
+  const box = document.getElementById("clients-list");
+  if (!state.clients.length) {
+    box.innerHTML = `<li class="empty">Нет клиентов</li>`;
+    return;
+  }
+  box.innerHTML = state.clients.map(c => `
+    <li>
+      <span class="idx">👤</span>
+      <span class="name">${escapeHtml(c.name || "—")}</span>
+      <span class="code">${escapeHtml(c.phone)}</span>
+    </li>`).join("");
+}
+
+// ==================== ОБРАБОТЧИКИ ====================
+function handleChangeStatus() {
+  const code = document.getElementById("next-stage-select").value;
+  const order = orderById(state.selectedOrderId);
+  try {
+    changeStatus(order, code, "manager");
+    toast("Статус изменён", "success");
+    renderAll();
+  } catch (e) { toast(e.message, "error"); }
+}
+
+function confirmPayment() {
+  const amount = parseFloat(document.getElementById("pay-amount").value);
+  if (isNaN(amount)) return toast("Введите сумму", "error");
+  const order = orderById(state.selectedOrderId);
+  try {
+    registerPayment(order, amount);
+    closeModal("modal-payment");
+    toast("Оплата зафиксирована. Производство запущено!", "success");
+    renderAll();
+  } catch (e) { toast(e.message, "error"); }
+}
+
+function sendManualSms() {
+  const text = document.getElementById("sms-text").value.trim();
+  if (!text) return toast("Введите текст", "error");
+  const order = orderById(state.selectedOrderId);
+  sendSms(order, text, null, true);
+  closeModal("modal-manual-sms");
+  document.getElementById("sms-text").value = "";
+  toast("SMS отправлено", "success");
+  renderAll();
+}
+
+function confirmCancel() {
+  const reason = document.getElementById("cancel-reason").value.trim();
+  if (!reason) return toast("Укажите причину", "error");
+  cancelOrder(orderById(state.selectedOrderId), reason);
+  closeModal("modal-cancel");
+  document.getElementById("cancel-reason").value = "";
+  toast("Заказ отменён. Авт. SMS отключены", "success");
+  renderAll();
+}
+
+function confirmDelay() {
+  const reason = document.getElementById("delay-reason").value.trim();
+  if (!reason) return toast("Укажите причину", "error");
+  const dateVal = document.getElementById("delay-date").value || null;
+  delayOrder(orderById(state.selectedOrderId), reason, dateVal);
+  closeModal("modal-delay");
+  document.getElementById("delay-reason").value = "";
+  document.getElementById("delay-date").value = "";
+  toast("Клиент уведомлён о задержке", "success");
+  renderAll();
+}
+
+// ==================== КЛИЕНТЫ / ЗАКАЗЫ / ЭТАПЫ ====================
+function openNewOrderModal() {
+  const sel = document.getElementById("no-client");
+  sel.innerHTML = state.clients.map(c => `<option value="${c.id}">${escapeHtml(c.name || "—")} (${escapeHtml(c.phone)})</option>`).join("");
+  if (!state.clients.length) return toast("Сначала создайте клиента", "error");
+  openModal("modal-new-order");
+}
+
+function createOrder() {
+  const number = document.getElementById("no-number").value.trim();
+  const clientId = parseInt(document.getElementById("no-client").value);
+  const amount = parseFloat(document.getElementById("no-amount").value) || 0;
+  if (!number) return toast("Введите номер заказа", "error");
+  if (state.orders.some(o => o.number === number)) return toast("Такой номер уже существует", "error");
+  state.orders.push({
+    id: state.nextId.order++,
+    number,
+    clientId,
+    currentStageCode: null,
+    currentStageStartedAt: null,
+    paymentReceived: false,
+    paymentAmount: 0,
+    paymentRequiredAmount: amount,
+    paymentReceivedAt: null,
+    isCancelled: false,
+    cancelledAt: null,
+    cancelReason: null,
+    plannedReadyDate: null,
+    createdAt: new Date().toISOString(),
+    history: [],
+    smsLogs: [],
+  });
+  saveState();
+  closeModal("modal-new-order");
+  document.getElementById("no-number").value = "";
+  toast("Заказ создан", "success");
+  renderAll();
+}
+
+function createClient() {
+  const name = document.getElementById("nc-name").value.trim();
+  const phone = document.getElementById("nc-phone").value.trim();
+  if (!phone) return toast("Введите телефон", "error");
+  state.clients.push({ id: state.nextId.client++, name: name || null, phone });
+  saveState();
+  closeModal("modal-new-client");
+  document.getElementById("nc-name").value = "";
+  document.getElementById("nc-phone").value = "";
+  toast("Клиент создан", "success");
+  renderAll();
+}
+
+function openNewStageModal() { openModal("modal-new-stage"); }
+
+function createStage() {
+  const code = document.getElementById("ns-code").value.trim();
+  const name = document.getElementById("ns-name").value.trim();
+  const order = parseInt(document.getElementById("ns-order").value) || 0;
+  const sms = document.getElementById("ns-template").value.trim() || null;
+  const limit = parseInt(document.getElementById("ns-limit").value) || 0;
+  if (!code || !name) return toast("Заполните код и название", "error");
+  if (state.stages.some(s => s.code === code)) return toast("Код уже существует", "error");
+  state.stages.push({
+    id: state.nextId.stage++,
+    code, name, order, sms, enabled: !!sms, limit, requiresPayment: false,
+  });
+  saveState();
+  closeModal("modal-new-stage");
+  document.getElementById("ns-code").value = "";
+  document.getElementById("ns-name").value = "";
+  document.getElementById("ns-template").value = "";
+  toast("Этап создан", "success");
+  renderAll();
+}
+
+function editStage(id) {
+  const s = state.stages.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById("es-id").value = s.id;
+  document.getElementById("es-name").value = s.name;
+  document.getElementById("es-template").value = s.sms || "";
+  document.getElementById("es-limit").value = s.limit || "";
+  document.getElementById("es-enabled").checked = !!s.enabled;
+  openModal("modal-edit-stage");
+}
+
+function saveStage() {
+  const id = parseInt(document.getElementById("es-id").value);
+  const s = state.stages.find(x => x.id === id);
+  if (!s) return;
+  s.name = document.getElementById("es-name").value.trim() || s.name;
+  s.sms = document.getElementById("es-template").value.trim() || null;
+  s.limit = parseInt(document.getElementById("es-limit").value) || 0;
+  s.enabled = document.getElementById("es-enabled").checked;
+  saveState();
+  closeModal("modal-edit-stage");
+  toast("Этап обновлён", "success");
+  renderAll();
+}
+
+// ==================== ВКЛАДКИ ====================
+document.querySelectorAll("header nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("header nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    document.querySelectorAll("[id^='tab-']").forEach(el => el.classList.add("hidden"));
+    document.getElementById("tab-" + tab).classList.remove("hidden");
+    state.currentTab = tab;
+    saveState();
+  });
+});
+
+// ==================== СТАРТ ====================
+loadState();
+renderAll();
+</script>
+</body>
+</html>
